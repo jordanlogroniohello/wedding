@@ -1,0 +1,7 @@
+- [Jordan](user_jordan.md) — Getting married Nov 27, 2026; building a wedding invitation website with unique features
+- [Appearance](user_appearance.md) — Physical details of Jordan & Angelica for chibi/illustration design
+- [No auto push](feedback_no_auto_push.md) — Always let user check locally before committing and pushing
+- [Sprite workflow](feedback_sprite_workflow.md) — Ludo AI grid → horizontal strip → CSS steps() animation
+- [E-invitation](project_einvitation.md) — New invitation.html page planned; RSVP Gmail integration later; monogram page to be revisited
+- [Invitation TODOs](project_invitation_todos.md) — Marquee photo reorder, modal landscape/portrait, 5R printable invitation
+- [Supabase CLI](reference_supabase_cli.md) — Linked + logged in; run SQL via `supabase db query --linked`
