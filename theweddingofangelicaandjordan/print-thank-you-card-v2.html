@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Thank You Cards — Christmas</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Raleway:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Raleway", sans-serif;
+        background: #efe6e3;
+        color: #3a0a12;
+        min-height: 100vh;
+        padding: 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 500;
+        font-size: 26px;
+        text-align: center;
+      }
+      .panel {
+        background: #fbf9f4;
+        border: 1px solid #ddd3bd;
+        border-radius: 6px;
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 16px;
+        font-size: 13px;
+      }
+      @media (max-width: 760px) {
+        .panel {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel label {
+        display: block;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: #a3122a;
+        margin-bottom: 6px;
+      }
+      .panel select,
+      .panel input[type="text"],
+      .panel textarea {
+        width: 100%;
+        font: inherit;
+        padding: 8px;
+        border: 1px solid #c9bfa6;
+        border-radius: 4px;
+        background: #fff;
+        color: #3a0a12;
+      }
+      .panel textarea {
+        min-height: 150px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+      .hint {
+        color: #6b6658;
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+      button {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border: 1px solid #c8102e;
+        background: #fff;
+        color: #3a0a12;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #3a0a12;
+        border-color: #3a0a12;
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      .status {
+        color: #a3122a;
+        font-size: 13px;
+        min-height: 1em;
+        text-align: center;
+      }
+      .cards {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 22px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .card h2 {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #a3122a;
+        max-width: 240px;
+        text-align: center;
+      }
+      .card canvas {
+        display: block;
+        background: #fff;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+      }
+      .card button {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Thank You Cards · Christmas</h1>
+
+      <div class="panel">
+        <div>
+          <label>Card size · 6 × 9 cm</label>
+          <p class="hint" style="margin-top: 0">Prints 9 per A4 (3 × 3) with spacing and cut marks.</p>
+          <label for="design" style="margin-top: 12px">Design</label>
+          <select id="design">
+            <option value="tree" selected>Tree &amp; gifts · watercolor Christmas tree with presents</option>
+            <option value="ornaments">Ornaments &amp; gifts · hanging baubles on top, presents in the middle</option>
+          </select>
+          <label for="from" style="margin-top: 12px">From</label>
+          <input type="text" id="from" value="Dan" placeholder="Your name" />
+          <p class="hint">Shows as "From: Dan" at the very bottom of every card. Clear it to hide.</p>
+        </div>
+        <div>
+          <label for="names">Coworkers · one name per line</label>
+          <textarea id="names" spellcheck="false" placeholder="Juan Dela Cruz&#10;Maria Santos"></textarea>
+          <p class="hint">
+            Each name goes at the bottom of its own card. The default card (no name, just "Happy Holidays" and "Merry
+            Christmas") is always included. Edits are saved in this browser.
+          </p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="sheetAll">A4 print sheets · all named cards</button>
+        <button id="sheetDefault">A4 print sheet · default card (full page)</button>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <script>
+      /* ── All measurements in centimetres ── */
+      const DPI = 300;
+      const PX_PER_CM = DPI / 2.54;
+      const PT = 2.54 / 72; // 1pt in cm
+      const F = {
+        script: '"Great Vibes", cursive',
+        serif: '"Cormorant Garamond", serif',
+        sans: '"Raleway", sans-serif',
+      };
+
+      const CARD = { w: 6, h: 9 };
+      let DESIGN = "tree";
+      let FROM = "Dan";
+
+      async function loadAssets() {
+        await Promise.all(
+          [`40pt ${F.script}`, `500 20pt ${F.serif}`, `italic 400 20pt ${F.serif}`, `400 20pt ${F.sans}`].map((f) =>
+            document.fonts.load(f, "Happy Holidays MERRY CHRISTMAS Juan Dela Cruz")
+          )
+        );
+      }
+
+      /* ── helpers (cm) ── */
+      function setFont(ctx, { style = "", weight = 400, size, family }) {
+        ctx.font = `${style} ${weight} ${size * PT}px ${family}`;
+      }
+      const spacedWidth = (ctx, str, em, size) =>
+        [...str].reduce((a, ch) => a + ctx.measureText(ch).width, 0) + em * size * PT * ([...str].length - 1);
+      function spaced(ctx, str, cx, y, em, size) {
+        const sp = em * size * PT;
+        let x = cx - spacedWidth(ctx, str, em, size) / 2;
+        ctx.textAlign = "left";
+        [...str].forEach((ch) => {
+          ctx.fillText(ch, x, y);
+          x += ctx.measureText(ch).width + sp;
+        });
+      }
+      function hairline(ctx, cx, y, w) {
+        const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+        g.addColorStop(0, "rgba(217,40,63,0)");
+        g.addColorStop(0.5, "rgba(217,40,63,0.8)");
+        g.addColorStop(1, "rgba(217,40,63,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - w / 2, y - 0.006, w, 0.012);
+      }
+      function fitText(ctx, str, width, font, max, em = 0) {
+        setFont(ctx, { ...font, size: 100 });
+        const w100 = em ? spacedWidth(ctx, str, em, 100) : ctx.measureText(str).width;
+        return Math.min(max, (100 * width) / w100);
+      }
+      // seeded random so the preview and the download match exactly
+      function rng(seed) {
+        return () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* ── Watercolor on canvas: each shape is a polygon, wobbled by recursive midpoint
+         displacement and filled in thin, translucent layers (multiply), so edges stay soft
+         and overlaps pool darker like real paint. Seeded, so preview = download. ── */
+      const P = {
+        paper: "#fffdfa",
+        red: "#c8102e",
+        candy: "#d9283f",
+        deep: "#8e0f22",
+        pink: "#ef8c99",
+        blush: "#f6c9ce",
+        ink: "#7a0c1c",
+      };
+      const hexA = (hex, a) => {
+        const n = parseInt(hex.slice(1), 16);
+        return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+      };
+      function gauss(r) {
+        let u = 0;
+        while (!u) u = r();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+      }
+      function deform(pts, depth, r) {
+        let cur = pts;
+        for (let d = 0; d < depth; d++) {
+          const out = [];
+          for (let i = 0; i < cur.length; i++) {
+            const a = cur[i];
+            const b = cur[(i + 1) % cur.length];
+            out.push(a);
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.hypot(dx, dy) || 1e-6;
+            const off = gauss(r) * len * a.v * 0.5;
+            const slide = gauss(r) * len * a.v * 0.15;
+            out.push({
+              x: (a.x + b.x) / 2 + (-dy / len) * off + (dx / len) * slide,
+              y: (a.y + b.y) / 2 + (dx / len) * off + (dy / len) * slide,
+              v: a.v * (0.55 + r() * 0.35),
+            });
+          }
+          cur = out;
+        }
+        return cur;
+      }
+      const withV = (pts, v) => pts.map(([x, y]) => ({ x, y, v }));
+      function polyPath(ctx, pts) {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+      }
+      function wash(ctx, r, pts, color, { spread = 0.08, layers = 7, alpha = 0.13, edge = 0.22, op = "multiply", grain = true } = {}) {
+        const base = deform(withV(pts, spread), 2, r);
+        ctx.save();
+        ctx.globalCompositeOperation = op;
+        // thin layers: half the alpha, twice the count, wider wobble so edges feather
+        ctx.fillStyle = hexA(color, alpha * 0.5);
+        for (let l = 0; l < layers * 2; l++) {
+          polyPath(ctx, deform(base.map((p) => ({ ...p, v: spread * (l % 3 ? 0.7 : 1.3) })), 3, r));
+          ctx.fill();
+        }
+        // granulation: pigment specks settling inside the shape, heavier toward one side
+        if (grain && op === "multiply") {
+          ctx.save();
+          polyPath(ctx, base);
+          ctx.clip();
+          const xs = base.map((p) => p.x);
+          const ys = base.map((p) => p.y);
+          const bx = Math.min(...xs);
+          const by = Math.min(...ys);
+          const bw = Math.max(...xs) - bx;
+          const bh = Math.max(...ys) - by;
+          const n = Math.min(260, Math.round(bw * bh * 140));
+          for (let i = 0; i < n; i++) {
+            const gx = bx + r() * bw;
+            const gy = by + r() * bh;
+            const side = (gx - bx) / bw;
+            ctx.fillStyle = hexA(color, 0.05 + 0.12 * side * r());
+            ctx.beginPath();
+            ctx.arc(gx, gy, 0.004 + r() * 0.012, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // soft lighter patch, like water lifting pigment
+          ctx.globalCompositeOperation = "source-over";
+          const lg = ctx.createRadialGradient(bx + bw * 0.32, by + bh * 0.35, 0, bx + bw * 0.32, by + bh * 0.35, Math.max(bw, bh) * 0.5);
+          lg.addColorStop(0, "rgba(255,255,255,0.22)");
+          lg.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = lg;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.restore();
+        }
+        // pigment pools at the edge
+        if (edge) {
+          ctx.strokeStyle = hexA(color, edge);
+          ctx.lineWidth = 0.008;
+          polyPath(ctx, deform(base.map((p) => ({ ...p, v: spread * 0.3 })), 2, r));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const circlePts = (cx, cy, rx, ry = rx, n = 14, rot = 0) =>
+        Array.from({ length: n }, (_, i) => {
+          const a = (i / n) * Math.PI * 2;
+          const x = Math.cos(a) * rx;
+          const y = Math.sin(a) * ry;
+          return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)];
+        });
+      const rectPts = (x, y, w, h) => [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ];
+      const starPts = (cx, cy, R, r) =>
+        Array.from({ length: 10 }, (_, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const d = i % 2 ? r : R;
+          return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+        });
+
+      /* ── Motifs ── */
+      function gift(ctx, r, x, yb, w, h, box, ribbon) {
+        const lidH = h * 0.24;
+        const y = yb - h;
+        const white = ribbon === "#ffffff";
+        wash(ctx, r, rectPts(x, y + lidH * 0.6, w, h - lidH * 0.6), box, { spread: 0.05 });
+        wash(ctx, r, rectPts(x - w * 0.06, y, w * 1.12, lidH), box, { spread: 0.05, layers: 4, grain: false });
+        const rw = w * 0.15;
+        const ribbonOpts = white
+          ? { spread: 0.015, layers: 3, alpha: 0.6, edge: 0, op: "source-over" }
+          : { spread: 0.015, layers: 6, alpha: 0.15 };
+        wash(ctx, r, rectPts(x + w / 2 - rw / 2, y, rw, h), ribbon, ribbonOpts);
+        // bow
+        const bow = white ? P.red : ribbon;
+        const bx = x + w / 2;
+        wash(ctx, r, circlePts(bx - w * 0.15, y - w * 0.07, w * 0.16, w * 0.09, 12, 0.35), bow, { spread: 0.05, layers: 5 });
+        wash(ctx, r, circlePts(bx + w * 0.15, y - w * 0.07, w * 0.16, w * 0.09, 12, -0.35), bow, { spread: 0.05, layers: 5 });
+      }
+
+      function tree(ctx, r, cx, top, h) {
+        wash(ctx, r, rectPts(cx - h * 0.045, top + h * 0.86, h * 0.09, h * 0.13), P.red, { spread: 0.05, layers: 5 });
+        const tiers = [
+          { t: 0.1, b: 0.44, w: 0.42 },
+          { t: 0.27, b: 0.67, w: 0.62 },
+          { t: 0.45, b: 0.9, w: 0.82 },
+        ];
+        tiers.forEach(({ t, b, w }) =>
+          wash(
+            ctx,
+            r,
+            [
+              [cx, top + t * h],
+              [cx + (w * h) / 2, top + b * h],
+              [cx - (w * h) / 2, top + b * h],
+            ],
+            P.candy,
+            { spread: 0.1, layers: 8, alpha: 0.12 }
+          )
+        );
+        wash(ctx, r, starPts(cx, top + h * 0.07, h * 0.075, h * 0.032), P.red, { spread: 0.05, layers: 6, alpha: 0.18 });
+        // white ornaments painted on top
+        ctx.save();
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        tiers.forEach(({ t, b, w }) => {
+          for (let i = 0; i < 4; i++) {
+            const fy = 0.45 + r() * 0.45;
+            const y = top + (t + (b - t) * fy) * h;
+            const half = ((w * h) / 2) * fy * 0.75;
+            const x = cx + (r() * 2 - 1) * half;
+            ctx.beginPath();
+            ctx.arc(x, y, 0.035 + r() * 0.025, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      function ornament(ctx, r, x, top, len, rad, color) {
+        ctx.save();
+        ctx.strokeStyle = hexA(P.deep, 0.45);
+        ctx.lineWidth = 0.01;
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, top + len - rad);
+        ctx.stroke();
+        ctx.restore();
+        wash(ctx, r, rectPts(x - rad * 0.22, top + len - rad * 1.2, rad * 0.44, rad * 0.28), P.deep, { spread: 0.03, layers: 4 });
+        wash(ctx, r, circlePts(x, top + len, rad), color, { spread: 0.05, layers: 8 });
+        wash(ctx, r, circlePts(x - rad * 0.38, top + len - rad * 0.38, rad * 0.16, rad * 0.11, 10, -0.7), "#ffffff", {
+          spread: 0.04,
+          layers: 3,
+          alpha: 0.55,
+          edge: 0,
+          op: "source-over",
+        });
+      }
+
+      function splatter(ctx, r, x0, y0, W, H, keepOut, n = 45) {
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        for (let i = 0; i < n; i++) {
+          const x = x0 + r() * W;
+          const y = y0 + r() * H;
+          const rad = 0.008 + r() ** 2 * 0.045;
+          const a = 0.15 + r() * 0.4;
+          const c = r() < 0.6 ? P.pink : P.candy;
+          if (keepOut((y - y0) / H)) continue;
+          ctx.fillStyle = hexA(c, a);
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function paper(ctx, r, x0, y0, W, H) {
+        ctx.fillStyle = P.paper;
+        ctx.fillRect(x0, y0, W, H);
+        // faint blush washes in two corners
+        wash(ctx, r, circlePts(x0 + 0.2, y0 + 0.3, 2.2, 1.6), P.blush, { spread: 0.4, layers: 8, alpha: 0.05, edge: 0, grain: false });
+        wash(ctx, r, circlePts(x0 + W - 0.2, y0 + H - 0.3, 2.2, 1.6), P.blush, { spread: 0.4, layers: 8, alpha: 0.05, edge: 0, grain: false });
+        // paper grain
+        ctx.fillStyle = "rgba(120,80,70,0.05)";
+        for (let i = 0; i < 500; i++) ctx.fillRect(x0 + r() * W, y0 + r() * H, 0.006 + r() * 0.01, 0.006 + r() * 0.01);
+      }
+
+      /* ── The card: white with red watercolor, "Happy Holidays" on top, name, "Merry Christmas" at the bottom ── */
+      function drawCard(ctx, x0, y0, card) {
+        const { w: W, h: H } = CARD;
+        const cx = x0 + W / 2;
+        const r = rng(1225);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0, y0, W, H);
+        ctx.clip();
+        paper(ctx, r, x0, y0, W, H);
+
+        let titleY;
+        if (DESIGN === "ornaments") {
+          titleY = 0.36;
+          [
+            [0.17, 0.95, 0.34, P.candy],
+            [0.37, 0.5, 0.24, P.pink],
+            [0.6, 1.25, 0.3, P.red],
+            [0.83, 0.7, 0.36, P.pink],
+          ].forEach(([fx, len, rad, col]) => ornament(ctx, r, x0 + W * fx, y0, len, rad, col));
+          const gb = y0 + H * 0.65;
+          wash(ctx, r, circlePts(cx, gb, 1.9, 0.18), P.blush, { spread: 0.2, layers: 5, alpha: 0.12, edge: 0, grain: false });
+          gift(ctx, r, cx - 1.75, gb, 0.95, 0.75, P.pink, P.red);
+          gift(ctx, r, cx + 0.78, gb, 0.9, 1.1, P.red, "#ffffff");
+          gift(ctx, r, cx - 0.6, gb, 1.2, 0.92, P.candy, "#ffffff");
+          splatter(ctx, r, x0, y0, W, H, (fy) => fy < 0.26 || (fy > 0.28 && fy < 0.4) || (fy > 0.72 && fy < 0.94));
+        } else {
+          titleY = 0.19;
+          const top = y0 + H * 0.27;
+          const th = H * 0.355;
+          const base = top + th * 0.99;
+          wash(ctx, r, circlePts(cx, base, 2.1, 0.2), P.blush, { spread: 0.2, layers: 5, alpha: 0.12, edge: 0, grain: false });
+          tree(ctx, r, cx, top, th);
+          gift(ctx, r, cx - 1.75, base + 0.05, 0.95, 0.72, P.pink, P.red);
+          gift(ctx, r, cx + 0.75, base + 0.05, 1.0, 0.85, P.red, "#ffffff");
+          splatter(ctx, r, x0, y0, W, H, (fy) => (fy > 0.1 && fy < 0.25) || (fy > 0.72 && fy < 0.94));
+        }
+
+        // Happy Holidays — script on top
+        const tSize = fitText(ctx, "Happy Holidays", W * 0.78, { family: F.script }, 34);
+        setFont(ctx, { size: tSize, family: F.script });
+        ctx.fillStyle = P.red;
+        ctx.textAlign = "center";
+        ctx.fillText("Happy Holidays", cx, y0 + H * titleY);
+
+        // the name, then MERRY CHRISTMAS at the bottom
+        if (card.name) {
+          const nSize = fitText(ctx, card.name, W * 0.78, { weight: 500, family: F.serif }, 17);
+          setFont(ctx, { weight: 500, size: nSize, family: F.serif });
+          ctx.fillStyle = P.ink;
+          ctx.textAlign = "center";
+          ctx.fillText(card.name, cx, y0 + H * 0.76);
+          hairline(ctx, cx, y0 + H * 0.795, W * 0.3);
+          setFont(ctx, { weight: 400, size: 7, family: F.sans });
+          ctx.fillStyle = P.red;
+          spaced(ctx, "MERRY CHRISTMAS", cx, y0 + H * 0.845, 0.3, 7);
+        } else {
+          hairline(ctx, cx, y0 + H * 0.77, W * 0.3);
+          setFont(ctx, { weight: 400, size: 9, family: F.sans });
+          ctx.fillStyle = P.red;
+          spaced(ctx, "MERRY CHRISTMAS", cx, y0 + H * 0.83, 0.28, 9);
+        }
+
+        // From: Dan — small italic sign-off at the very bottom
+        if (FROM) {
+          const from = `From: ${FROM}`;
+          const fSize = fitText(ctx, from, W * 0.7, { style: "italic", weight: 400, family: F.serif }, 9.5);
+          setFont(ctx, { style: "italic", weight: 400, size: fSize, family: F.serif });
+          ctx.fillStyle = P.ink;
+          ctx.textAlign = "center";
+          ctx.fillText(from, cx, y0 + H * 0.915);
+        }
+
+        ctx.restore();
+      }
+
+      /* ── Card list ── */
+      const namesBox = document.getElementById("names");
+      const designBox = document.getElementById("design");
+      const fromBox = document.getElementById("from");
+      try {
+        namesBox.value = localStorage.getItem("xmas-names") || "";
+        designBox.value = localStorage.getItem("xmas-design-v2") ?? designBox.value;
+        fromBox.value = localStorage.getItem("xmas-from") ?? fromBox.value;
+      } catch {}
+
+      function cardList() {
+        const named = namesBox.value
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((name) => ({ name, label: name }));
+        return [{ name: "", label: "Default · no name" }, ...named];
+      }
+
+      const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "default";
+
+      function renderPreviews() {
+        const { w, h } = CARD;
+        DESIGN = designBox.value;
+        FROM = fromBox.value.trim();
+        const host = document.getElementById("cards");
+        host.innerHTML = "";
+        const cssH = 330;
+        const cssW = (cssH * w) / h;
+        const dpr = devicePixelRatio || 1;
+        let list = cardList();
+        if (list.length === 1) list = [...list, { name: "Juan Dela Cruz", label: "Example · add names above", example: true }];
+        list.forEach((card) => {
+          const sec = document.createElement("section");
+          sec.className = "card";
+          sec.innerHTML = `<h2></h2><canvas></canvas><button>PNG · ${w} × ${h} cm · 300 dpi</button>`;
+          sec.querySelector("h2").textContent = card.label;
+          const cv = sec.querySelector("canvas");
+          cv.style.width = cssW + "px";
+          cv.style.height = cssH + "px";
+          cv.width = Math.round(cssW * dpr);
+          cv.height = Math.round(cssH * dpr);
+          const ctx = cv.getContext("2d");
+          ctx.scale(cv.width / w, cv.width / w);
+          drawCard(ctx, 0, 0, card);
+          const btn = sec.querySelector("button");
+          if (card.example) btn.remove();
+          else btn.onclick = () => downloadCard(card);
+          host.appendChild(sec);
+        });
+      }
+
+      /* ── Downloads (300 dpi written into the PNG) ── */
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      const crc32 = (bytes) => {
+        let c = 0xffffffff;
+        for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      function pngWithDpi(buf, dpi) {
+        const src = new Uint8Array(buf);
+        const ppm = Math.round(dpi / 0.0254);
+        const chunk = new Uint8Array(21);
+        const dv = new DataView(chunk.buffer);
+        dv.setUint32(0, 9);
+        chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+        dv.setUint32(8, ppm);
+        dv.setUint32(12, ppm);
+        chunk[16] = 1;
+        dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+        const at = 8 + 25;
+        const out = new Uint8Array(src.length + chunk.length);
+        out.set(src.subarray(0, at), 0);
+        out.set(chunk, at);
+        out.set(src.subarray(at), at + chunk.length);
+        return out;
+      }
+      async function savePng(canvas, filename) {
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        const bytes = pngWithDpi(await blob.arrayBuffer(), DPI);
+        const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      async function downloadCard(card) {
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(CARD.w * PX_PER_CM);
+        cv.height = Math.round(CARD.h * PX_PER_CM);
+        const ctx = cv.getContext("2d");
+        ctx.scale(PX_PER_CM, PX_PER_CM);
+        drawCard(ctx, 0, 0, card);
+        await savePng(cv, `happy-holidays-${slug(card.label)}-${CARD.w}x${CARD.h}cm-300dpi.png`);
+      }
+
+      /* A4 sheets: grid centred on the page with a gap between cards, crop marks in the margin.
+         6 × 9 cm → 3 × 3 = 9 per sheet with 0.7 cm spacing. If spacing would cost a column or row
+         (e.g. 6.5 × 10 cm), the cards are butted together instead so nothing is lost. */
+      const A4 = { w: 21, h: 29.7 };
+      function sheetGrid() {
+        const M = 0.55; // smallest page margin (room for crop marks)
+        const fit = (len, size, gap) => Math.floor((len - 2 * M + gap) / (size + gap));
+        const spaced = { cols: fit(A4.w, CARD.w, 0.4), rows: fit(A4.h, CARD.h, 0.4) };
+        const butted = { cols: fit(A4.w, CARD.w, 0), rows: fit(A4.h, CARD.h, 0) };
+        const useGap = spaced.cols * spaced.rows >= butted.cols * butted.rows;
+        const { cols, rows } = useGap ? spaced : butted;
+        const room = (len, size, n) => (n > 1 ? (len - 2 * M - n * size) / (n - 1) : Infinity);
+        const gap = useGap ? Math.min(0.7, room(A4.w, CARD.w, cols), room(A4.h, CARD.h, rows)) : 0;
+        const x0 = (A4.w - cols * CARD.w - (cols - 1) * gap) / 2;
+        const y0 = (A4.h - rows * CARD.h - (rows - 1) * gap) / 2;
+        return { cols, rows, gap, x0, y0, per: cols * rows };
+      }
+      function drawSheet(ctx, cards) {
+        const g = sheetGrid();
+        const cellX = (c) => g.x0 + c * (CARD.w + g.gap);
+        const cellY = (r) => g.y0 + r * (CARD.h + g.gap);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, A4.w, A4.h);
+        cards.forEach((card, i) => drawCard(ctx, cellX(i % g.cols), cellY(Math.floor(i / g.cols)), card));
+
+        // crop marks at every card edge, outside the grid
+        const xs = new Set();
+        const ys = new Set();
+        for (let c = 0; c < g.cols; c++) xs.add(+cellX(c).toFixed(4)).add(+(cellX(c) + CARD.w).toFixed(4));
+        for (let r = 0; r < g.rows; r++) ys.add(+cellY(r).toFixed(4)).add(+(cellY(r) + CARD.h).toFixed(4));
+        const left = g.x0;
+        const right = cellX(g.cols - 1) + CARD.w;
+        const top = g.y0;
+        const bottom = cellY(g.rows - 1) + CARD.h;
+        ctx.strokeStyle = "#888";
+        ctx.lineWidth = 0.02;
+        const L = 0.35;
+        const off = 0.1;
+        ctx.beginPath();
+        xs.forEach((x) => {
+          ctx.moveTo(x, top - off);
+          ctx.lineTo(x, top - off - L);
+          ctx.moveTo(x, bottom + off);
+          ctx.lineTo(x, bottom + off + L);
+        });
+        ys.forEach((y) => {
+          ctx.moveTo(left - off, y);
+          ctx.lineTo(left - off - L, y);
+          ctx.moveTo(right + off, y);
+          ctx.lineTo(right + off + L, y);
+        });
+        ctx.stroke();
+      }
+      async function downloadSheets(cards, name) {
+        const g = sheetGrid();
+        const pages = Math.ceil(cards.length / g.per);
+        for (let p = 0; p < pages; p++) {
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(A4.w * PX_PER_CM);
+          cv.height = Math.round(A4.h * PX_PER_CM);
+          const ctx = cv.getContext("2d");
+          ctx.scale(PX_PER_CM, PX_PER_CM);
+          drawSheet(ctx, cards.slice(p * g.per, (p + 1) * g.per));
+          await savePng(cv, `happy-holidays-${name}-A4-${CARD.w}x${CARD.h}cm-page${p + 1}of${pages}.png`);
+          await new Promise((r) => setTimeout(r, 400));
+        }
+        return { pages, per: g.per };
+      }
+
+      const status = document.getElementById("status");
+      async function run(btn, fn) {
+        document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        status.textContent = "Rendering…";
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          status.textContent = await fn();
+        } catch (e) {
+          status.textContent = e.message;
+        } finally {
+          document.querySelectorAll("button").forEach((b) => (b.disabled = false));
+        }
+      }
+      document.getElementById("sheetAll").onclick = (e) =>
+        run(e.target, async () => {
+          const named = cardList().slice(1);
+          if (!named.length) return "Add your coworkers' names first.";
+          const { pages, per } = await downloadSheets(named, "coworkers");
+          return `Downloaded ${pages} A4 sheet(s) · ${named.length} cards · ${per} per sheet`;
+        });
+      document.getElementById("sheetDefault").onclick = (e) =>
+        run(e.target, async () => {
+          const { per } = sheetGrid();
+          await downloadSheets(Array(per).fill(cardList()[0]), "default");
+          return `Downloaded 1 A4 sheet · ${per} default cards · print as many copies as you need`;
+        });
+
+      let t;
+      const rerender = () => {
+        try {
+          localStorage.setItem("xmas-names", namesBox.value);
+          localStorage.setItem("xmas-design-v2", designBox.value);
+          localStorage.setItem("xmas-from", fromBox.value);
+        } catch {}
+        clearTimeout(t);
+        t = setTimeout(renderPreviews, 200);
+      };
+      namesBox.addEventListener("input", rerender);
+      designBox.addEventListener("change", rerender);
+      fromBox.addEventListener("input", rerender);
+
+      loadAssets().then(renderPreviews);
+    </script>
+  </body>
+</html>
